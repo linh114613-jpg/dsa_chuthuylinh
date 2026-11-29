@@ -1,6 +1,6 @@
-#include<stdio.h>
-#include<stdlib.h>
-#include<string.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 typedef struct {
     char hoten[30];
@@ -14,7 +14,7 @@ typedef struct tagNode {
 } Node;
 
 typedef struct {
-    Node *pHead;
+    Node *pHead;  
     Node *pTail;
     int spt;
 } LList;
@@ -28,15 +28,16 @@ void initList(LList *L) {
 
 /////////////////////////////////////
 int emptyList(LList L) {
-    return (L.spt == 0);
+    return (L.spt == 0); 
 }
 
 /////////////////////////////////////
+// 1. Thêm vào đầu
 void insert_Head(LList *L, Data x) {
     Node *pp = (Node*) malloc(sizeof(Node));
     pp->infor = x;
     pp->link = NULL;
-    if(emptyList(*L)){
+    if(emptyList(*L)) {
         L->pHead = pp;
         L->pTail = pp;
     } else {
@@ -47,7 +48,7 @@ void insert_Head(LList *L, Data x) {
 }
 
 /////////////////////////////////////
-
+// 2. Thêm vào cuối
 void insert_Tail(LList *L, Data x) {
     Node *pp = (Node*) malloc(sizeof(Node));
     pp->infor = x;
@@ -63,7 +64,7 @@ void insert_Tail(LList *L, Data x) {
 }
 
 /////////////////////////////////////
-
+// Tìm kiếm phần tử (Hỗ trợ chức năng 3 và 6)
 Node* searchNode(LList L, int maSV) {
     Node *pp = L.pHead;
     while(pp != NULL) {
@@ -75,28 +76,108 @@ Node* searchNode(LList L, int maSV) {
 }
 
 /////////////////////////////////////
-
+// 3. Thêm vào sau phần tử q
 void insert_After(LList *L, Node *q, Data x) {
     if(q == NULL) return;
     Node *pp = (Node*) malloc(sizeof(Node));
     pp->infor = x;
     pp->link = q->link;
     q->link = pp;
-
-
     if(L->pTail == q) {
         L->pTail = pp;
     }
     L->spt++;
 }
 
+/////////////////////////////////////
+// 4. Chèn tăng dần theo mã SV 
+void chen_tang(LList *L, Data x) {
+    Node *pp = L->pHead, *q = NULL;
+    while (pp != NULL && pp->infor.masv < x.masv) {
+        q = pp;
+        pp = pp->link;
+    }
+    if (pp == L->pHead) {
+        insert_Head(L, x);
+    } else {
+        insert_After(L, q, x);
+    }
+}
+
+/////////////////////////////////////
+// 5. Xóa phần tử ở đầu
+void del_Head(LList *L) {
+    Node *pp;
+    if (emptyList(*L)) return;
+    else {
+        pp = L->pHead;
+        L->pHead = pp->link;
+        free(pp);
+        L->spt--;
+        if(L->pHead == NULL) 
+            L->pTail = NULL;
+    }
+}
+
+/////////////////////////////////////
+// 6. Xóa phần tử sau nút q
+void del_After(LList *L, Node *q) {
+    Node *pp;
+    if (q == NULL) return;
+    else {
+        pp = q->link;
+        if(pp != NULL) {
+            if (pp == L->pTail) {
+                L->pTail = q;
+            }
+            q->link = pp->link;
+            free(pp);
+            L->spt--;
+        }
+    }
+}
+
+/////////////////////////////////////
+// 7. Xóa phần tử có khóa K (theo mã SV)
+void del_K(LList *L, int id) {
+    Node *pp = L->pHead, *q = NULL;
+    while (pp != NULL && pp->infor.masv != id) {
+        q = pp;
+        pp = pp->link;
+    }
+    if (pp == NULL) return;
+    else {
+        if (pp == L->pHead) {
+            del_Head(L);
+        } else {
+            del_After(L, q);
+        }
+    }
+}
+
+/////////////////////////////////////
+// 8. Tách danh sách thành 2 danh sách
+void tach(LList L, LList *L1, LList *L2) {
+    initList(L1);
+    initList(L2);
+    Node *pp = L.pHead;
+    while (pp != NULL) {
+        if (pp->infor.d1 < 5.0) {
+            insert_Head(L1, pp->infor);
+        } else {
+            insert_Head(L2, pp->infor);
+        }
+        pp = pp->link;
+    }
+}
+
 ///////////////////////////////////////
 void nhap(Data *x){
-    printf("Nhap ma sv (nhap <=0 de huy): ");
+    printf("Nhap ma sv (<=0 de huy): ");
     scanf("%d", &(x->masv));
     if(x->masv > 0){
         printf("Nhap ho ten: ");
-        scanf(" %[^\n]", x->hoten);
+        scanf(" %[^\n]", x->hoten); 
         printf("Nhap diem mon 1: ");
         scanf("%f", &(x->d1));
         printf("Nhap diem mon 2: ");
@@ -107,10 +188,11 @@ void nhap(Data *x){
 }
 
 void in(Data x){
-    printf("Ten: %s, Ma: %d, Diem 1: %.2f, Diem 2: %.2f, Diem 3: %.2f\n",
+    printf("Ten: %-15s | Ma: %-5d | Diem: %.2f - %.2f - %.2f\n", 
             x.hoten, x.masv, x.d1, x.d2, x.d3);
 }
 
+// 9. Duyệt danh sách
 void processList(LList L){
     Node *pp = L.pHead;
     if(pp == NULL) {
@@ -118,7 +200,7 @@ void processList(LList L){
         return;
     }
     while( pp != NULL ){
-        in(pp->infor);
+        in(pp->infor); 
         pp = pp->link;
     }
 }
@@ -128,126 +210,121 @@ int main(){
     LList L;
     int kt = 0;
     Data x;
-    initList(&L);
-
-    do{
-        printf("\n=== CHUONG TRINH DSLK DON SINH VIEN ===\n");
-        printf("1: Them nut vao dau danh sach\n");
-        printf("2: Them nut vao cuoi danh sach\n");
-        printf("3: Them nut vao sau mot nut khac\n");
-        printf("4: Chen tang (Them sinh vien vao vi tri sap xep theo msv)\n");
-        printf("5: Xoa phan tu dau danh sach\n");
-        printf("6: Xoa phan tu phia sau mot msv\n");
-        printf("7: Xoa phan tu co msv(khoa k)\n");
-        printf("8: Tach danh sach (Theo diem mon 1 < 5.0)\n");
-        printf("9: Duyet ds\n");
-        printf("0: Thoat\n");
-        printf("Moi ban chon: ");
+    initList(&L); 
+    
+    do {
+        printf("\n========= MENU DSLK DON SINH VIEN =========");
+        printf("\n1: Them nut vao dau danh sach");
+        printf("\n2: Them nut vao cuoi danh sach");
+        printf("\n3: Them nut vao sau mot nut khac");
+        printf("\n4: Chen tang (them SV vao vi tri sap xep theo Ma SV)");
+        printf("\n5: Xoa phan tu o dau danh sach");
+        printf("\n6: Xoa phan tu phia sau mot Ma SV");
+        printf("\n7: Xoa phan tu co Ma SV (Khoa K)");
+        printf("\n8: Tach danh sach (Theo diem mon 1 < 5.0)");
+        printf("\n9: Duyet ds (In danh sach)");
+        printf("\n0: Thoat");
+        printf("\n===========================================");
+        printf("\nMoi ban chon: ");
         int chon;
         scanf("%d", &chon);
-
-        switch(chon){
-            case 1:
-                printf("--- Nhap thong tin sv can them vao DAU ---\n");
+        
+        switch(chon) {
+            case 1: 
+                printf("\n--- Them SV vao DAU ---\n");
                 nhap(&x);
-                if(x.masv > 0)
-                    insert_Head(&L, x);
+                if(x.masv > 0) insert_Head(&L, x);
                 break;
-
-            case 2:
-                printf("--- Nhap thong tin sv can them vao CUOI ---\n");
+                
+            case 2: 
+                printf("\n--- Them SV vao CUOI ---\n");
                 nhap(&x);
-                if(x.masv > 0)
-                    insert_Tail(&L, x);
+                if(x.masv > 0) insert_Tail(&L, x);
                 break;
-
-            case 3:
-                if (emptyList(L)) {
-                    printf("Danh sach dang trong, khong the them vao sau!\n");
-                    break;
-                }
+                
+            case 3: {
                 int maSV;
-                printf("Nhap Ma SV cua sinh vien ban muon them vao SAU: ");
+                printf("\nNhap Ma SV cua sinh vien ban muon them vao SAU: ");
                 scanf("%d", &maSV);
                 Node *q = searchNode(L, maSV);
                 if(q != NULL) {
-                    printf("--- Nhap thong tin sv can them ---\n");
+                    printf("--- Nhap thong tin SV moi ---\n");
                     nhap(&x);
-                    if(x.masv > 0)
-                        insert_After(&L, q, x);
+                    if(x.masv > 0) insert_After(&L, q, x);
                 } else {
                     printf("Khong tim thay sinh vien co Ma SV: %d\n", maSV);
                 }
                 break;
-            
-			case 4:
-            	printf("\n--- Chen them SV (Sap xep theo msv tang dan) ---\n");
-            	nhap(&x);
-            	if(x.masv > 0) chen_tang(&L, x);
-            	break;
-            
-			case 5:
-            	del_Head(&L);
-            	printf("\nDa xoa sinh vien o dau danh sach.\n");
-            	break;
-            
-			case 6: {
-				int maSVSearch;
-				printf("\nNhap msv ma ban muon xoa sinh vien phia sau: ");
-				scanf("%d", &maSVSearch);
-				Node *q_del = searchNode(L, maSVSearch);
-				if(q_del != NULL){
-					if(q_del -> link == NULL){
-						printf("Day la sinh vien cuoi cung.\n");
-					}else{
-						del_After(&L, q_del);
-						printf("Da xoa thanh cong.\n");
-					}
-				}else{
-					printf("Khong tim thay msv nay.\n");
-				}
-				break;
-        	}
-        	case 7: {
-        		int maSVDel;
-        		printf("\nNhap msv can xoa: ");
-        		scanf("%d", &maSVDel);
-        		del_K(&L, maSVDel);
-        		printf("Da thuc thi lenh xoa.\n");
-				break;
-			}
-			case 8:{
-				LList L1, L2;
-				tach(L, &L1, &L2);
-				printf("\n--- Danh sach L1 (Diem mon 1 < 5.0) ---\n");
-				processList(L1);
-				printf("\n--- Danh sach L2 (Diem mon 1 >= 5.0) ---\n");
-				processList(L2);
-				while(L1.pHead != NULL) del_Head&L1;
-				while(L2.pHead != NULL) del_Head&L2;
-				break;
-			}
-
-            case 9:
-                printf("--- DANH SACH SINH VIEN ---\n");
-                processList(L);
+            }
+                
+            case 4:
+                printf("\n--- Chen them SV (Sap xep theo Ma SV tang dan) ---\n");
+                nhap(&x);
+                if(x.masv > 0) chen_tang(&L, x);
                 break;
-
-            case 0:
-                printf("Bye bye\n");
+                
+            case 5:
+                del_Head(&L);
+                printf("\nDa xoa sinh vien o dau danh sach.\n");
+                break;
+                
+            case 6: {
+                int maSVSearch;
+                printf("\nNhap Ma SV ma ban muon xoa sinh vien dung NGAY SAU no: ");
+                scanf("%d", &maSVSearch);
+                Node *q_del = searchNode(L, maSVSearch);
+                if(q_del != NULL) {
+                    if (q_del->link == NULL) {
+                        printf("Day da la sinh vien cuoi cung, khong co phan tu phia sau de xoa.\n");
+                    } else {
+                        del_After(&L, q_del);
+                        printf("Da xoa thanh cong.\n");
+                    }
+                } else {
+                    printf("Khong tim thay Ma SV nay.\n");
+                }
+                break;
+            }
+                
+            case 7: {
+                int maSVDel;
+                printf("\nNhap Ma SV can xoa: ");
+                scanf("%d", &maSVDel);
+                del_K(&L, maSVDel);
+                printf("Da thuc thi lenh xoa.\n");
+                break;
+            }
+                
+            case 8: {
+                LList L1, L2;
+                tach(L, &L1, &L2);
+                printf("\n--- Danh sach L1 (Diem mon 1 < 5.0) ---\n");
+                processList(L1);
+                printf("\n--- Danh sach L2 (Diem mon 1 >= 5.0) ---\n");
+                processList(L2);
+                while(L1.pHead != NULL) del_Head(&L1);
+                while(L2.pHead != NULL) del_Head(&L2);
+                break;
+            }
+                
+            case 9: 
+                printf("\n--- DANH SACH SINH VIEN HIEN TAI ---\n");
+                processList(L);
+                break;    
+                
+            case 0: 
+                printf("Bye bye!\n");
                 while(L.pHead != NULL) {
-                    Node *temp = L.pHead;
-                    L.pHead = L.pHead->link;
-                    free(temp);
+                    del_Head(&L);
                 }
                 kt = 1;
                 break;
-
+                
             default:
                 printf("Lua chon khong hop le!\n");
                 break;
         }
-    }while(kt==0);
-
+    } while(kt == 0); 
+    
     return 0;
 }
